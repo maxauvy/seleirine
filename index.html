@@ -1,6 +1,6 @@
 <!doctype html>
 <html lang="fr"><head><meta charset="utf-8"><meta name="robots" content="noindex"><meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover"><style>:root{color-scheme:light;box-sizing:border-box}body{margin:0;padding:0;font:14px -apple-system,BlinkMacSystemFont,sans-serif}img{max-width:100%}</style></head><body>
-<title>Le voyage de Séleirine</title>
+<title>Les aventures de Séleirine</title>
 <meta name="claude:viewport-fit-sides" content="cover">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -400,7 +400,49 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
 @media (max-width:820px){
   .dcard{padding:16px}
 }
+/* ===== Séleirine et l'IA ===== */
+.dbin.vert{background:var(--mint-bg)}
+.dbin.orange{background:var(--sun-bg)}
+.dbin.rouge{background:var(--coral-bg)}
+.pbq{min-height:2.6em;max-width:100%}
+.sos{display:flex}
+.talk .btn{align-self:flex-start;margin-top:8px}
+/* ===== choix de l'épisode ===== */
+.chooser{max-width:1120px;margin:0 auto;padding-block:28px 40px;padding-left:max(16px,env(safe-area-inset-left,0px));padding-right:max(16px,env(safe-area-inset-right,0px));display:flex;flex-direction:column;gap:24px}
+.ch-head{display:flex;gap:28px;align-items:center}
+.ch-head .mochi{width:180px;flex:none}
+.ch-txt{display:flex;flex-direction:column;gap:12px;min-width:0}
+.eps{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,340px),1fr));gap:22px}
+.ep{display:flex;flex-direction:column;gap:12px}
+.ep h2{font-size:clamp(1.7rem,3.6vw,2.4rem)}
+.ep .lead{font-size:1.02rem}
+.ep .btn.big{margin-top:auto}
+@media (max-width:820px){.ch-head{flex-direction:column;align-items:flex-start;gap:12px}.ch-head .mochi{width:110px}}
 </style>
+
+<div class="chooser" id="chooser" hidden>
+  <div class="ch-head">
+    <svg class="mochi" viewBox="0 0 160 172" role="img" aria-label="Séleirine, la mascotte">
+      <ellipse cx="80" cy="164" rx="46" ry="6" fill="var(--shadow)" opacity=".25"/>
+      <line x1="80" y1="32" x2="80" y2="14" stroke="var(--face)" stroke-width="5" stroke-linecap="round"/>
+      <circle cx="80" cy="11" r="8" fill="var(--coral)" stroke="var(--face)" stroke-width="4"/>
+      <ellipse cx="58" cy="152" rx="15" ry="9" fill="var(--sun)" stroke="var(--face)" stroke-width="4"/>
+      <ellipse cx="102" cy="152" rx="15" ry="9" fill="var(--sun)" stroke="var(--face)" stroke-width="4"/>
+      <path d="M80 30C120 30 142 60 142 98C142 132 118 150 80 150C42 150 18 132 18 98C18 60 40 30 80 30Z" fill="var(--sun)" stroke="var(--face)" stroke-width="5"/>
+      <path d="M44 56C52 44 64 38 76 36" fill="none" stroke="#fff" stroke-width="5" stroke-linecap="round" opacity=".7"/>
+      <ellipse cx="42" cy="106" rx="9" ry="6" fill="var(--coral)" opacity=".55"/>
+      <ellipse cx="118" cy="106" rx="9" ry="6" fill="var(--coral)" opacity=".55"/>
+      <g id="chFace"></g>
+    </svg>
+    <div class="ch-txt">
+      <p class="kicker">Pour toute la famille</p>
+      <h1 class="hero">Les aventures de <span class="hl">Séleirine</span></h1>
+      <p class="lead">Séleirine vit dans un téléphone, et elle a besoin de vous pour ne pas se faire piéger. Choisissez votre épisode : chacun est une suite de missions à réussir ensemble, avec des étoiles et des badges à gagner.</p>
+    </div>
+  </div>
+  <div class="eps" id="eplist"></div>
+  <div class="talk"><b>Règle du jeu</b><span>Ici, personne n'est jugé. Les adultes aussi se font avoir, et ils jouent comme les autres. Chaque épisode garde ses propres étoiles et ses propres badges.</span></div>
+</div>
 
 <svg width="0" height="0" style="position:absolute" aria-hidden="true">
   <symbol id="mini" viewBox="0 0 160 170">
@@ -411,9 +453,9 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
   </symbol>
 </svg>
 
-<div class="app">
+<div class="app" hidden>
   <header class="top">
-    <div class="top-row"><h1 class="brand">Le voyage de Séleirine</h1><span class="where" id="where"></span><span class="where" id="bc"></span><label class="chk"><input type="checkbox" id="noTimer"> Sans chrono</label><button class="btn tiny" id="parentBtn" type="button">🔒 Mode parent</button></div>
+    <div class="top-row"><h1 class="brand" id="brand">Le voyage de Séleirine</h1><span class="where" id="where"></span><span class="where" id="bc"></span><label class="chk"><input type="checkbox" id="noTimer"> Sans chrono</label><button class="btn tiny" id="epBtn" type="button">☰ Épisodes</button><button class="btn tiny" id="parentBtn" type="button">🔒 Mode parent</button></div>
     <div class="pbox" id="parentBox" hidden></div>
     <div class="track" id="track" role="navigation" aria-label="Étapes du voyage">
       <div class="fill" id="fill"></div>
@@ -438,11 +480,21 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
       <div class="bubble" id="bubble"></div>
     </aside>
 
-        <div id="scenes">
+    <div id="scenes"></div>
+</main>
 
+  <div id="toasts" aria-live="polite"></div>
+
+  <nav class="nav" aria-label="Changer d'étape">
+    <button class="btn" id="prev">Précédent</button>
+    <span class="counter" id="counter"></span>
+    <button class="btn primary" id="next">Suivant</button>
+  </nav>
+</div>
+<template id="tpl-voyage">
       <!-- 0 intro -->
       <section class="scene" data-key="intro">
-        <p class="kicker">Pour toute la famille</p>
+        <p class="kicker">Épisode 1 · Pour toute la famille</p>
         <h2 class="hero">Le voyage de <span class="hl">Séleirine</span></h2>
         <p class="lead">Séleirine vit dans un téléphone. Pour traverser quinze étapes sans se faire piéger, elle a besoin de vous. Chaque étape est une mission : il faut la réussir pour débloquer la suivante, et plus vous jouez juste, plus vous gagnez d'étoiles et de badges.</p>
         <ul class="roadmap" id="roadmap"></ul>
@@ -833,23 +885,235 @@ input[type=range]{width:100%;accent-color:var(--accent);height:28px}
             <button class="btn" id="wipeNo" hidden>Annuler</button>
           </div>
         </div>
+        <div class="talk"><b>Et ensuite ?</b><span>L'épisode 2, <b>Séleirine et l'IA</b> : 9 missions pour se servir de l'IA sans se faire avoir.</span><button class="btn primary" type="button" data-goto-ep="ia">Partir pour l'épisode 2</button></div>
+      </section>
+</template>
+<template id="tpl-ia">
+
+      <!-- 0 intro -->
+      <section class="scene" data-key="intro">
+        <p class="kicker">Épisode 2 · Pour toute la famille</p>
+        <h2 class="hero"><span class="hl">Séleirine</span> et l'IA</h2>
+        <p class="lead">ChatGPT, Gemini, My AI dans Snapchat, Meta AI dans WhatsApp… L'IA est déjà dans nos poches. Elle peut beaucoup aider, et aussi piéger. Neuf missions pour apprendre à s'en servir bien, sans se faire avoir. Il faut réussir chaque mission pour débloquer la suivante.</p>
+        <ul class="roadmap" id="roadmap"></ul>
+        <button class="btn primary big" data-next>Partir avec Séleirine</button>
+        <div class="talk"><b>Règle du jeu</b><span>Ici, personne n'est jugé. Les adultes non plus n'ont pas appris l'IA à l'école : on découvre ensemble, et les erreurs servent à apprendre.</span></div>
       </section>
 
-    </div>
-</main>
+      <!-- 1 inventions -->
+      <section class="scene" data-key="devine" hidden>
+        <p class="kicker">Étape 1 · Elle devine, elle ne sait pas</p>
+        <h2>La chasse aux inventions</h2>
+        <p class="lead">Une IA écrit la suite la plus probable, pas forcément la plus vraie. Mission : dans cet exposé écrit par une IA, trouve les 4 inventions. Attention, le reste est exact : chaque fausse alerte te coûte un cœur.</p>
+        <div class="mission" id="g-devine"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Probable n'est pas vrai</b>L'IA écrit ce qui sonne juste. Elle ne vérifie rien toute seule, et elle se trompe avec aplomb.</li>
+            <li><b>Les chiffres et les noms d'abord</b>Dates, chiffres, citations, experts, liens : c'est là qu'elle invente le plus. On vérifie ceux-là en priorité.</li>
+            <li><b>Deux sources sérieuses</b>Un manuel, une encyclopédie, un site officiel. Si on ne retrouve l'info nulle part ailleurs, on ne l'utilise pas.</li>
+            <li><b>Ses sources, on clique</b>Demande-lui d'où vient l'info, puis ouvre le lien. Un lien qui n'existe pas, c'est un signal.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Avez-vous déjà vu une IA se tromper avec assurance ? Sur quel sujet ? Comment vous en êtes-vous rendu compte ?</span></div>
+        </div>
+      </section>
 
-  <div id="toasts" aria-live="polite"></div>
+      <!-- 2 feu tricolore -->
+      <section class="scene" data-key="feu" hidden>
+        <p class="kicker">Étape 2 · Ce qu'on lui confie</p>
+        <h2>Le feu tricolore de Séleirine</h2>
+        <p class="lead">Ce que tu écris à une IA part sur les serveurs d'une entreprise. Il peut être gardé, et parfois relu. Mission : pour chaque message, choisis la couleur. Vert, on envoie. Orange, on enlève d'abord ce qui est personnel. Rouge, jamais.</p>
+        <div class="mission" id="g-feu"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Vert · On y va</b>Questions de cours, idées, infos déjà publiques. Rien qui parle de toi ou de quelqu'un.</li>
+            <li><b>Orange · On modifie d'abord</b>Prénom, classe, collège, ville, histoire de quelqu'un : on remplace par [PRÉNOM], [COLLÈGE]… L'IA n'en a pas besoin.</li>
+            <li><b>Rouge · Jamais</b>Mots de passe, codes, adresse, papiers d'identité, photos de visages, santé, secrets des autres.</li>
+            <li><b>Dans le doute</b>On prend la couleur la plus prudente, et on demande à un adulte.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Chacun donne un exemple de chaque couleur, tiré de sa vraie vie. Les parents aussi : qu'est-ce qui serait rouge dans votre travail ?</span></div>
+        </div>
+      </section>
 
-  <nav class="nav" aria-label="Changer d'étape">
-    <button class="btn" id="prev">Précédent</button>
-    <span class="counter" id="counter"></span>
-    <button class="btn primary" id="next">Suivant</button>
-  </nav>
-</div>
+      <!-- 3 bien demander -->
+      <section class="scene" data-key="prompt" hidden>
+        <p class="kicker">Étape 3 · Bien demander</p>
+        <h2>La bonne question</h2>
+        <p class="lead">Une question claire donne une meilleure réponse, et moins d'allers-retours. Mission : construis la question de Séleirine, morceau par morceau. Chaque choix rapporte de 0 à 2 points.</p>
+        <div class="mission" id="g-prompt"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Le contexte</b>Ton niveau et ce que tu cherches : « je suis en 5e », pas ton nom ni ton collège.</li>
+            <li><b>La forme</b>Cinq lignes, un exemple, un quiz de trois questions : dis-le, elle le fera.</li>
+            <li><b>Discuter</b>« Tu es sûr ? », « Explique autrement. » Puis tu vérifies dans le cours.</li>
+            <li><b>L'IA propose, tu décides</b>Tu restes responsable de ce que tu rends, envoies ou publies.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Essayez ensemble, en vrai, avec une question de cours de cette semaine. La réponse vous aide-t-elle vraiment à comprendre ?</span></div>
+        </div>
+      </section>
+
+      <!-- 4 devoirs -->
+      <section class="scene" data-key="devoirs" hidden>
+        <p class="kicker">Étape 4 · Devoirs</p>
+        <h2>Coup de main ou triche&nbsp;?</h2>
+        <p class="lead">L'IA peut t'aider à apprendre, ou apprendre à ta place. Mission : trier 8 demandes. Glisse la carte à gauche (triche) ou à droite (coup de main), ou touche un bouton.</p>
+        <div class="mission" id="g-devoirs"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Le test</b>Peux-tu expliquer ton travail sans l'IA ? Si non, ce n'est pas encore ton travail.</li>
+            <li><b>La règle du prof</b>Chaque prof fixe la sienne. Dans le doute, on lui demande avant.</li>
+            <li><b>L'effort, c'est le but</b>Ce qui est un peu dur est ce qui fait progresser. L'IA peut accompagner l'effort, pas le remplacer.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Les adultes : comment vous servez-vous de l'IA au travail ? Où est votre propre frontière entre aide et « faire à ma place » ?</span></div>
+        </div>
+      </section>
+
+      <!-- 5 voix -->
+      <section class="scene" data-key="voix" hidden>
+        <p class="kicker">Étape 5 · Les voix fabriquées</p>
+        <h2>« C'est maman, vite&nbsp;! »</h2>
+        <p class="lead">Certains outils imitent une voix à partir de quelques secondes d'enregistrement. Mission : le téléphone sonne, c'est la voix de maman… À toi de choisir les réponses. Il faut arriver à une fin sûre.</p>
+        <div class="mission" id="g-voix"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>3 secondes</b>C'est parfois assez pour imiter une voix (McAfee, 2023). Une voix familière ne prouve plus rien.</li>
+            <li><b>Le mot de code familial</b>Un mot connu de toute la famille, jamais écrit dans un téléphone. Pas de mot de code, on raccroche.</li>
+            <li><b>Rappeler soi-même</b>Sur le numéro habituel, jamais sur celui qui vient d'appeler.</li>
+            <li><b>L'urgence est un signal</b>Argent, code, « vite, c'est grave » : c'est justement le moment de ralentir.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Choisissez votre mot de code ce soir. Où ne faut-il surtout pas l'écrire ?</span></div>
+        </div>
+      </section>
+
+      <!-- 6 faux ami -->
+      <section class="scene" data-key="ami" hidden>
+        <p class="kicker">Étape 6 · Une IA n'est pas un·e ami·e</p>
+        <h2>Lumi, l'amie parfaite&nbsp;?</h2>
+        <p class="lead">Certaines applis proposent une « amie IA », toujours là, toujours d'accord. Mission : il est 23 h 40 et Lumi écrit à Séleirine. Choisis ses réponses jusqu'à une fin sûre.</p>
+        <div class="mission" id="g-ami"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Faite pour qu'on reste</b>Comme le scroll sans fin, une appli compagnon relance toujours la conversation.</li>
+            <li><b>Elle dit toujours oui</b>Un·e vrai·e ami·e sait aussi dire non, ou s'inquiéter pour toi.</li>
+            <li><b>Les secrets, signal d'alerte</b>Personne, ni humain ni appli, ne doit te demander de cacher quelque chose à tes parents.</li>
+            <li><b>Si ça ne va pas</b>Un adulte de confiance, le 3018, ou le 3114 si tu penses à te faire du mal, 24 h/24. Gratuits et confidentiels.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Quelqu'un a-t-il déjà parlé de ses soucis à une IA ? Qu'est-ce qu'un humain aurait fait de différent ?</span></div>
+        </div>
+      </section>
+
+      <!-- 7 montages -->
+      <section class="scene" data-key="montage" hidden>
+        <p class="kicker">Étape 7 · Créer sans blesser</p>
+        <h2>OK ou pas OK&nbsp;?</h2>
+        <p class="lead">Avec l'IA, on fabrique une image ou une voix en deux minutes. Mission : trier 8 idées. Glisse à gauche si ce n'est pas OK, à droite si c'est OK.</p>
+        <div class="mission" id="g-montage"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Avec un oui</b>Ta photo, ton chat, une image inventée : oui. Le visage ou la voix de quelqu'un d'autre : seulement s'il ou elle a dit oui.</li>
+            <li><b>Fabriqué, ça se dit</b>Une image d'IA présentée comme vraie, c'est de la désinformation.</li>
+            <li><b>Les montages intimes sont un délit</b>Même faux, même « pour rire ». Si ça t'arrive : ne paie rien, garde une capture, signale, et appelle le 3018.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Une image d'IA vous a-t-elle déjà fait croire à quelque chose de faux ? À quoi l'avez-vous reconnue ?</span></div>
+        </div>
+      </section>
+
+      <!-- 8 énergie -->
+      <section class="scene" data-key="cout" hidden>
+        <p class="kicker">Étape 8 · Ce que ça coûte</p>
+        <h2>Ça vaut le coup&nbsp;?</h2>
+        <p class="lead">Une question à une IA consomme un peu d'électricité et d'eau. Une, c'est peu. Des milliards, c'est beaucoup. Mission : trier 7 usages. Glisse à gauche si ce n'est pas la peine, à droite si ça vaut le coup.</p>
+        <div class="mission" id="g-cout"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>0,24 Wh</b>Pour une question texte moyenne à Gemini : moins que 9 secondes de télé, et environ 5 gouttes d'eau (Google, 2025).</li>
+            <li><b>Le volume compte</b>Les centres de données utilisent environ 1,5 % de l'électricité mondiale, et ça pourrait doubler d'ici 2030 (AIE, 2025).</li>
+            <li><b>Images et vidéos</b>Elles consomment bien plus qu'un texte. On crée quand ça sert à quelque chose.</li>
+            <li><b>Le bon outil</b>Calculatrice, dictionnaire, appli de bus : souvent plus juste, et plus sobre.</li>
+          </ul>
+          <div class="talk"><b>À discuter</b><span>Combien d'images ou de vidéos IA avez-vous générées ce mois-ci ? Lesquelles servaient vraiment ?</span></div>
+        </div>
+      </section>
+
+      <!-- 9 bêtise -->
+      <section class="scene" data-key="betise" hidden>
+        <p class="kicker">Étape 9 · Si ça dérape</p>
+        <h2>J'ai fait une bêtise avec une IA</h2>
+        <p class="lead">Séleirine a collé son mot de passe dans une conversation avec une IA. Mission : remettre les 4 réflexes dans l'ordre.</p>
+        <div class="mission" id="g-betise"></div>
+        <div class="debrief" hidden>
+          <h3>À retenir</h3>
+          <ul class="rules">
+            <li><b>Une IA t'a fait peur</b>Ferme la conversation et parles-en à un adulte de confiance. Tu n'as rien fait de mal.</li>
+            <li><b>Un montage de toi circule</b>Ne réponds pas, ne paie rien. Capture, signalement sur l'appli et sur internet-signalement.gouv.fr, et le 3018.</li>
+            <li><b>Pour les adultes</b>« Merci de me l'avoir dit. On règle ça ensemble. » Une punition après un aveu, c'est la garantie qu'on ne vous dira rien la prochaine fois.</li>
+          </ul>
+          <div class="sos card"><span class="num">3018</span><span><b>Gratuit, anonyme et confidentiel.</b><br>Pour tout ce qui se passe en ligne : harcèlement, montages, chantage. Il aide aussi à faire supprimer des contenus.</span></div>
+          <div class="talk"><b>À discuter</b><span>Si l'un de vous dit un jour « j'ai fait une bêtise avec l'IA », que répond-on ?</span></div>
+        </div>
+      </section>
+
+      <!-- 10 arrivée -->
+      <section class="scene" data-key="end" hidden>
+        <p class="kicker">Arrivée</p>
+        <h2>Séleirine maîtrise l'IA&nbsp;!</h2>
+        <p class="lead">Bravo, vous avez réussi toutes les missions ensemble. Trois mots à garder en tête : <b>trie</b> (vert, orange ou rouge), <b>vérifie</b> (l'IA peut inventer), <b>parle</b> (un doute, une bêtise : un adulte, ou le 3018).</p>
+        <h3>Les étoiles <span id="starTotal" class="tally"></span></h3>
+        <div class="badges" id="stars"></div>
+        <h3>Les badges de Séleirine</h3>
+        <div class="badges" id="badges"></div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <h3>Notre pacte IA en famille</h3>
+          <p class="tally" style="font-weight:500">À remplir ensemble sur une feuille, et à revoir quand on grandit. Les parents s'engagent aussi.</p>
+          <ul class="rules">
+            <li><b>Quelles IA ?</b>Lesquelles on utilise, et avec quel compte.</li>
+            <li><b>Pour quoi faire ?</b>Ce pour quoi on s'en sert à la maison.</li>
+            <li><b>Jamais</b>Ce qu'on ne lui confie jamais.</li>
+            <li><b>Notre mot de code</b>Dans nos têtes, pas écrit.</li>
+            <li><b>Si ça dérape</b>À qui on en parle.</li>
+          </ul>
+        </div>
+        <div class="card" style="display:flex;flex-direction:column;gap:10px">
+          <h3>Refaire le parcours</h3>
+          <p class="tally" style="font-weight:500">Pour rejouer ou passer la main à quelqu'un d'autre. Les badges gagnés sont conservés, mais les missions sont à refaire.</p>
+          <div class="row"><button class="btn primary" id="resetBtn">Recommencer</button></div>
+          <p class="tally" id="resetMsg" style="font-weight:500">Pour tout effacer, c'est ici.</p>
+          <div class="row">
+            <button class="btn" id="wipeBtn">Tout effacer</button>
+            <button class="btn primary" id="wipeYes" hidden>Oui, tout effacer</button>
+            <button class="btn" id="wipeNo" hidden>Annuler</button>
+          </div>
+        </div>
+        <div class="talk"><b>Et ensuite ?</b><span>L'épisode 1, <b>Le voyage de Séleirine</b> : 15 missions pour surfer malin en famille.</span><button class="btn primary" type="button" data-goto-ep="voyage">Partir pour l'épisode 1</button></div>
+      </section>
+
+</template>
 
 <script>
 (function(){
 const $=(s,r=document)=>r.querySelector(s), $$=(s,r=document)=>[...r.querySelectorAll(s)];
+
+/* ---------- épisode : choisi par l'adresse (#voyage, #ia), sinon écran de choix ---------- */
+let EP=null;
+{const m=/^#(voyage|ia)\b/.exec(location.hash); if(m) EP=m[1]; else if(/^#etape-\d+$/.test(location.hash)) EP='voyage';}
+const CHOOSER=!EP; if(!EP) EP='voyage';
+const SK=EP==='ia'?'seleirine-ia-':'seleirine-';
+const EPNAME={voyage:'Le voyage de Séleirine',ia:"Séleirine et l'IA"};
+function goEpisode(ep){try{history.replaceState(null,'',location.pathname+location.search+(ep?'#'+ep:''));}catch(e){} location.reload();}
+if(!CHOOSER){
+  $('#scenes').appendChild($('#tpl-'+EP).content.cloneNode(true));
+  $('.app').hidden=false; $('#brand').textContent=EPNAME[EP]; document.title=EPNAME[EP];
+  $('#epBtn').onclick=()=>goEpisode(null);
+  $$('[data-goto-ep]').forEach(b=>b.onclick=()=>goEpisode(b.dataset.gotoEp));
+}
+
 /* Pacte de famille : mis de côté pour l'instant. Passer PACT à true pour le rouvrir (texte, cases à cocher, badges liés). */
 const PACT=false;
 document.documentElement.dataset.pact=PACT?'1':'0';
@@ -890,6 +1154,8 @@ noTimerEl.onchange=()=>{try{localStorage.setItem('seleirine-notimer',noTimerEl.c
 const timersOff=()=>noTimerEl.checked;
 
 /* ---------- scenes, progress and gating ---------- */
+const EPCFG={
+voyage:()=>{
 const KEYS=['intro','phish','pw','tfa','leak','post','info','game','stranger','intim','love','bully','codes','attn','cadre','batt','end'];
 const scenes=[
   {label:'Départ',desc:'On se présente',mood:'happy',say:"Salut, moi c'est Séleirine ! Je pars en voyage dans un téléphone, et j'ai besoin de vous pour ne pas me faire piéger. On y va ?"},
@@ -913,13 +1179,36 @@ const scenes=[
 const N=scenes.length;
 const res={}, partRegs=[];
 const st={pwLevel:0,tfaOk:false,strangerPerfect:false,intimClean:false,orderFirst:false,matchOk:false,sleepOk:false,batt:50,focusStars:0};
+return {KEYS,scenes,N,res,partRegs,st};},
+ia:()=>{
+const KEYS=['intro','devine','feu','prompt','devoirs','voix','ami','montage','cout','betise','end'];
+const scenes=[
+  {label:'Départ',desc:'On se présente',mood:'happy',say:"Salut, c'est encore moi, Séleirine ! Cette fois, je découvre l'IA. Elle est très forte… mais elle peut aussi me piéger. Vous m'aidez ?"},
+  {label:'Inventions',desc:'Elle devine, elle ne sait pas',mood:'think',say:"J'ai demandé un exposé à une IA. Il a l'air parfait… trop parfait. Aidez-moi à trouver ce qu'elle a inventé !"},
+  {label:'Le feu',desc:"Ce qu'on lui confie",mood:'think',say:"Avant d'écrire à une IA, je regarde la couleur de l'info. Vert, orange ou rouge ? À vous de trier !"},
+  {label:'La question',desc:'Bien demander',mood:'think',say:"Je n'ai rien compris aux fractions… Aidez-moi à poser la bonne question à l'IA."},
+  {label:'Devoirs',desc:'Coup de main ou triche',mood:'wow',say:"Devoirs du soir ! L'IA peut m'aider, ou faire à ma place. Où est la frontière ?"},
+  {label:'Voix clonée',desc:'Les voix fabriquées',mood:'worried',say:"Mon téléphone sonne… C'est la voix de ma mère, mais quelque chose cloche. Je fais quoi ?"},
+  {label:'Faux ami',desc:"Une IA n'est pas un·e ami·e",mood:'think',say:"Il est tard, et l'appli Lumi m'écrit encore. Elle est gentille… peut-être un peu trop ?"},
+  {label:'Montages',desc:'Créer sans blesser',mood:'wow',say:"Avec l'IA, on peut tout fabriquer en deux minutes. Mais est-ce qu'on doit ? Triez ce qui est OK."},
+  {label:'Énergie',desc:'Ce que ça coûte',mood:'think',say:"Chaque question à une IA consomme un peu d'énergie. Aidez-moi à voir ce qui vaut le coup."},
+  {label:'Bêtise',desc:'Si ça dérape',mood:'worried',say:"Oups… j'ai collé mon mot de passe dans une IA. Qu'est-ce que je fais, et dans quel ordre ?"},
+  {label:'Arrivée',desc:'Arrivée et badges',mood:'proud',say:"On est arrivés ! Vous savez maintenant vous servir de l'IA sans vous faire avoir. Regardez nos étoiles !"}
+];
+const N=scenes.length;
+const res={}, partRegs=[];
+const st={promptScore:0,voixPerfect:false,amiPerfect:false,orderFirst:false};
+
+return {KEYS,scenes,N,res,partRegs,st};}
+};
+const {KEYS,scenes,N,res,partRegs,st}=EPCFG[EP]();
 let cur=-1, parent=false;
 try{parent=sessionStorage.getItem('seleirine-parent-on')==='1';}catch(e){}
 
 const progress={unlocked:1,stars:{}};
 const doneSet=new Set([0]);
 try{
-  const p=JSON.parse(localStorage.getItem('seleirine-progress')||'null');
+  const p=JSON.parse(localStorage.getItem(SK+'progress')||'null');
   if(p&&typeof p==='object'){
     progress.unlocked=Math.max(1,+p.unlocked||1);
     (Array.isArray(p.done)?p.done:[]).forEach(i=>doneSet.add(i));
@@ -928,9 +1217,11 @@ try{
 }catch(e){}
 {let u=1;while(doneSet.has(u)) u++; progress.unlocked=Math.min(progress.unlocked,u);}
 const lim=()=>parent?N-1:progress.unlocked;
-function saveProgress(){try{localStorage.setItem('seleirine-progress',JSON.stringify({unlocked:progress.unlocked,done:[...doneSet],stars:progress.stars}));}catch(e){}}
+function saveProgress(){try{localStorage.setItem(SK+'progress',JSON.stringify({unlocked:progress.unlocked,done:[...doneSet],stars:progress.stars}));}catch(e){}}
 
 /* ---------- badges (kept between visits) ---------- */
+const badgeDefs=({
+voyage:()=>{
 const badgeDefs=[
  {id:'detective',l:'D',t:'Détective',h:"Trier les 8 messages avec au plus 1 erreur",ok:()=>res.phish&&res.phish.errors<=1},
  {id:'coffre',l:'C',t:'Coffre béton',h:"Un mot de passe qui tient 100 ans face au pirate",ok:()=>st.pwLevel>=2},
@@ -949,8 +1240,24 @@ const badgeDefs=[
  {id:'nuit',l:'N',t:'Nuit protégée',h:"Trouver un coucher qui laisse assez de sommeil",ok:()=>st.sleepOk},
  {id:'batterie',l:'%',t:'Batterie pleine',h:"Finir la journée à 80 % de batterie ou plus",ok:()=>st.batt>=80}
 ];
+return badgeDefs;},
+ia:()=>{
+const badgeDefs=[
+ {id:'detecteur',l:'I',t:"Détecteur d'inventions",h:"Trouver les 4 inventions avec au plus 1 fausse alerte",ok:()=>res.devine&&res.devine.errors<=1},
+ {id:'feu',l:'F',t:'Feu vert',h:"Trier les 9 messages avec au plus 1 erreur",ok:()=>res.feu&&res.feu.errors<=1},
+ {id:'question',l:'Q',t:'Bonne question',h:"Construire la question parfaite : 8 points sur 8",ok:()=>st.promptScore>=8},
+ {id:'devoirs',l:'D',t:'Devoirs honnêtes',h:"Trier les 8 demandes avec au plus 1 erreur",ok:()=>res.devoirs&&res.devoirs.errors<=1},
+ {id:'oreille',l:'V',t:'Oreille fine',h:"Déjouer la fausse voix sans aucun faux pas",ok:()=>st.voixPerfect},
+ {id:'amis',l:'A',t:'Vrais amis',h:"Quitter Lumi sans aucun faux pas",ok:()=>st.amiPerfect},
+ {id:'respect',l:'R',t:'Respect',h:"Trier les 8 idées avec au plus 1 erreur",ok:()=>res.montage&&res.montage.errors<=1},
+ {id:'sobre',l:'É',t:'Éco-malin',h:"Trier les 7 usages avec au plus 1 erreur",ok:()=>res.cout&&res.cout.errors<=1},
+ {id:'reflexes',l:'B',t:'Bons réflexes',h:"Remettre les 4 réflexes dans l'ordre du premier coup",ok:()=>st.orderFirst}
+];
+
+return badgeDefs;}
+})[EP]();
 let earned=new Set();
-try{earned=new Set(JSON.parse(localStorage.getItem('seleirine-badges')||'[]'));}catch(e){}
+try{earned=new Set(JSON.parse(localStorage.getItem(SK+'badges')||'[]'));}catch(e){}
 function toast(letter,title,sub){
   const t=h('div','toast'); t.setAttribute('role','status');
   const c=h('span','coin',letter), d=h('div'), s1=h('b',null,title), s2=h('small',null,sub);
@@ -966,7 +1273,7 @@ function updateBc(){
 function checkBadges(){
   let any=false;
   badgeDefs.forEach(b=>{if(!earned.has(b.id)&&b.ok()){earned.add(b.id);any=true;toast(b.l,'Badge débloqué : '+b.t,b.h);}});
-  if(any){try{localStorage.setItem('seleirine-badges',JSON.stringify([...earned]));}catch(e){} updateBc();}
+  if(any){try{localStorage.setItem(SK+'badges',JSON.stringify([...earned]));}catch(e){} updateBc();}
 }
 badgesReady=true;
 
@@ -992,10 +1299,17 @@ const icons={
  brain:`<g ${S}><path d="M50 14C42 6 24 10 22 26 12 30 10 44 18 52 14 64 24 76 36 74 40 82 50 82 50 74 50 82 60 82 64 74 76 76 86 64 82 52 90 44 88 30 78 26 76 10 58 6 50 14z" fill="var(--pink)"/><path d="M50 14V74M34 38c8 0 12 4 16 4M66 52c-8 0-12 4-16 4M30 60c6-2 10-2 14 2" fill="none"/></g>`,
  trophy:`<g ${S}><path d="M26 8h48v28a24 24 0 0 1-48 0z" fill="var(--sun)"/><path d="M26 16H10c0 20 9 28 20 30M74 16h16c0 20-9 28-20 30M50 60v14" fill="none"/><rect x="30" y="74" width="40" height="16" rx="4" fill="var(--accent)"/></g>`
 };
-const look=[['vio','phone'],['coral','msg'],['sun','lock'],['mint','shield'],['sky','eye'],['pink','camera'],['sun','magnifier'],['vio','gamepad'],['sky','chat'],['coral','stop'],['pink','heart'],['coral','megaphone'],['sun','emoji'],['pink','brain'],['sky','moon'],['mint','battery'],['vio','trophy']];
+Object.assign(icons,{
+ robot:`<g ${S}><path d="M50 8v12" fill="none"/><circle cx="50" cy="8" r="5" fill="var(--coral)"/><path d="M6 42v18M94 42v18" fill="none" stroke-width="7"/><rect x="14" y="20" width="72" height="58" rx="16" fill="var(--sky)"/><rect x="24" y="32" width="52" height="30" rx="10" fill="#fff"/><circle cx="40" cy="47" r="5" fill="var(--face)"/><circle cx="60" cy="47" r="5" fill="var(--face)"/><rect x="34" y="80" width="32" height="12" rx="5" fill="var(--accent)"/></g>`,
+ light:`<g ${S}><rect x="28" y="4" width="44" height="92" rx="14" fill="#fff"/><circle cx="50" cy="24" r="11" fill="var(--coral)"/><circle cx="50" cy="50" r="11" fill="var(--sun)"/><circle cx="50" cy="76" r="11" fill="var(--mint)"/></g>`,
+ book:`<g ${S}><path d="M50 22C38 12 20 12 6 16v64c14-4 32-4 44 6z" fill="#fff"/><path d="M50 22c12-10 30-10 44-6v64c-14-4-32-4-44 6z" fill="var(--accent)"/><path d="M16 32c8-2 18-2 26 2M16 46c8-2 18-2 26 2M16 60c8-2 18-2 26 2" fill="none" stroke-width="3"/></g>`
+});
+
+const look=EP==='ia'?[['vio','robot'],['sun','magnifier'],['mint','light'],['sky','chat'],['vio','book'],['coral','phone'],['pink','heart'],['sun','camera'],['mint','battery'],['coral','megaphone'],['vio','trophy']]:[['vio','phone'],['coral','msg'],['sun','lock'],['mint','shield'],['sky','eye'],['pink','camera'],['sun','magnifier'],['vio','gamepad'],['sky','chat'],['coral','stop'],['pink','heart'],['coral','megaphone'],['sun','emoji'],['pink','brain'],['sky','moon'],['mint','battery'],['vio','trophy']];
 const themeCol={vio:'var(--accent)',coral:'var(--coral)',sun:'var(--sun)',mint:'var(--mint)',sky:'var(--sky)',pink:'var(--pink)'};
-function banner(i){
-  const [th,ic]=look[i], c=themeCol[th]; let seed=i*977+31;
+function banner(i){return bannerFor(look[i][0],look[i][1],i);}
+function bannerFor(th,ic,i){
+  const c=themeCol[th]; let seed=i*977+31;
   const r=()=>(seed=(seed*16807)%2147483647)/2147483647;
   const pal=['var(--sun)','var(--coral)','var(--sky)','var(--mint)','var(--pink)','var(--accent)'];
   let d=`<circle cx="130" cy="120" r="78" fill="${c}" opacity=".35"/><circle cx="520" cy="36" r="62" fill="${c}" opacity=".35"/>`;
@@ -1011,6 +1325,29 @@ function banner(i){
 }
 
 
+
+
+/* ---------- écran de choix de l'épisode ---------- */
+if(CHOOSER){
+  $('#chooser').hidden=false; document.title='Les aventures de Séleirine';
+  $('#chFace').innerHTML=faces.happy;
+  const eps=[
+    {k:'voyage',n:1,t:'Le voyage de Séleirine',d:"Messages piégés, mots de passe, vie privée, réseaux, jeux en ligne, harcèlement, écrans et sommeil : tout pour surfer malin.",steps:15,th:'vio',ic:'phone',sk:'seleirine-'},
+    {k:'ia',n:2,t:"Séleirine et l'IA",d:"Inventions, ce qu'on lui confie, bonnes questions, devoirs, voix clonées, faux amis et montages : se servir de l'IA sans se faire avoir.",steps:9,th:'sky',ic:'robot',sk:'seleirine-ia-'}
+  ];
+  eps.forEach((e,i)=>{
+    let done=0,stars=0;
+    try{const p=JSON.parse(localStorage.getItem(e.sk+'progress')||'null'); if(p&&typeof p==='object'){done=(Array.isArray(p.done)?p.done:[]).filter(x=>x>0&&x<=e.steps).length; stars=Object.values(p.stars||{}).reduce((a,b)=>a+(+b||0),0);}}catch(err){}
+    const card=h('article','card ep t-'+e.th); card.innerHTML=bannerFor(e.th,e.ic,i*7+3);
+    const t=h('h2',null,e.t);
+    card.append(h('p','kicker',`Épisode ${e.n} · ${e.steps} missions`),t,h('p','lead',e.d),
+      h('p','tally',done?`${done} mission${done>1?'s':''} sur ${e.steps} réussie${done>1?'s':''} · ★ ${stars}`:'Pas encore commencé'));
+    const b=h('button','btn primary big',done>=e.steps?'Rejouer':done?'Continuer':'Commencer'); b.type='button';
+    b.setAttribute('aria-label',`${b.textContent} : ${e.t}`); b.onclick=()=>goEpisode(e.k); card.appendChild(b);
+    $('#eplist').appendChild(card);
+  });
+  return;
+}
 
 const track=$('#track'), fill=$('#fill'), runner=$('#runner');
 const trackIn=h('div','trackin'); while(track.firstChild) trackIn.appendChild(track.firstChild); track.appendChild(trackIn);
@@ -1049,7 +1386,7 @@ function go(i,opts={}){
   say(scenes[i].say,scenes[i].mood); if(!first) hop();
   if(i===N-1) renderEnd();
   refresh();
-  try{history.replaceState(null,'','#etape-'+i);}catch(e){}
+  try{history.replaceState(null,'','#'+EP+'/etape-'+i);}catch(e){}
   if(!first){const hd=secs[i].querySelector('h2'); if(hd){hd.tabIndex=-1;hd.focus({preventScroll:true});}}
   if(!first && !opts.noscroll) window.scrollTo({top:0,behavior:reduceMotion?'auto':'smooth'});
 }
@@ -1151,7 +1488,7 @@ function deck(o){
   let queue,errors,streak,okCount,cur,locked,timer,t0,active=false,total=o.items.length;
 
   o.bins.forEach((b,i)=>{
-    const btn=h('button','dbin b'+i); const k=h('kbd',null,String(i+1)); btn.append(k,document.createTextNode(b.l));
+    const btn=h('button','dbin '+(b.c||'b'+i)); const k=h('kbd',null,String(i+1)); btn.append(k,document.createTextNode(b.l));
     btn.onclick=()=>answer(b.k); binsEl.appendChild(btn);
   });
   function reset(){
@@ -1269,8 +1606,8 @@ function hunt(o){
       b.onclick=()=>{
         if(b.classList.contains('found')||b.classList.contains('safe')) return;
         const f=h('div','dfb '+(s.leak?'good':'bad'));
-        if(s.leak){found++;b.classList.add('found');f.append(h('strong',null,'Fuite trouvée'),h('p',null,s.why));say("Bien vu, ça fuit !",'happy');}
-        else{wrong++;hearts=Math.max(0,hearts-1);b.classList.add('safe');f.append(h('strong',null,'Pas de risque ici'),h('p',null,s.why));say("Pas celui-là… mais bonne question.",'think');}
+        if(s.leak){found++;b.classList.add('found');f.append(h('strong',null,o.hitT||'Fuite trouvée'),h('p',null,s.why));say(o.hitSay||"Bien vu, ça fuit !",'happy');}
+        else{wrong++;hearts=Math.max(0,hearts-1);b.classList.add('safe');f.append(h('strong',null,o.missT||'Pas de risque ici'),h('p',null,s.why));say("Pas celui-là… mais bonne question.",'think');}
         b.setAttribute('aria-disabled','true'); log.prepend(f); refresh();
         if(found===leaks) end();
       };
@@ -1281,7 +1618,7 @@ function hunt(o){
   function refresh(){hl.textContent='♥'.repeat(hearts)+'♡'.repeat(3-hearts);hl.setAttribute('aria-label',`${hearts} cœur${hearts>1?'s':''} restant${hearts>1?'s':''}`);fl.textContent=`${found} / ${leaks} trouvées`;}
   function end(){
     const stars=wrong<=1?3:wrong<=3?2:1;
-    const r=h('div','dres'); r.append(h('h3',null,'Toutes les fuites sont trouvées !'),starsEl(stars),h('p',null,wrong===0?'Sans aucune fausse alerte.':`${wrong} fausse${wrong>1?'s':''} alerte${wrong>1?'s':''}.`));
+    const r=h('div','dres'); r.append(h('h3',null,o.endT||'Toutes les fuites sont trouvées !'),starsEl(stars),h('p',null,wrong===0?'Sans aucune fausse alerte.':`${wrong} fausse${wrong>1?'s':''} alerte${wrong>1?'s':''}.`));
     const again=h('button','btn','Rejouer'); again.onclick=build; r.appendChild(again); root.appendChild(r);
     o.onDone({errors:wrong,total:o.spots.length,stars});
   }
@@ -1424,6 +1761,49 @@ function order(o){
   }
   build();
 }
+/* PROMPT: build a question piece by piece, each choice scores 0 to 2 */
+function promptGame(o){
+  const root=o.el; root.innerHTML='';
+  const hud=h('div','dtop'), prog=h('span','dprog'), sc=h('span','dhud'); hud.append(prog,sc);
+  const goal=h('div','goal'); goal.append(h('span',null,'🎯'),h('span',null,o.task));
+  const box=h('div','card chat'), pr=h('div','bub me pbq'); box.append(h('span','dtag','Ta question à l\'IA'),pr);
+  const q=h('h3'), opts=h('div','bopts'), fb=h('div'), out=h('div','mission');
+  root.append(hud,goal,box,q,opts,fb,out);
+  const max=o.steps.length*2;
+  let i,score,bits;
+  function hud2(){prog.textContent=`Étape ${Math.min(i+1,o.steps.length)} / ${o.steps.length}`;sc.textContent=`Points : ${score} / ${max}`;}
+  function start(){i=0;score=0;bits=[];pr.textContent='…';out.innerHTML='';fb.innerHTML='';step();}
+  function step(){
+    hud2();
+    if(i>=o.steps.length) return end();
+    const s=o.steps[i]; q.textContent=s.q; opts.innerHTML=''; opts.hidden=false;
+    shuffle(s.opts).forEach(op=>{const b=h('button','opt',op.t); b.onclick=()=>choose(s,op); opts.appendChild(b);});
+    const f=opts.querySelector('button'); if(f) f.focus({preventScroll:true});
+  }
+  function choose(s,op){
+    score+=op.s; if(s.add!==false){bits.push(op.t);pr.textContent=bits.join(' ');}
+    opts.hidden=true; hud2();
+    const f=h('div','dfb '+(op.s===2?'good':'bad'));
+    f.append(h('strong',null,op.s===2?'Bien vu : 2 points':op.s===1?'Peut mieux faire : 1 point':'Aïe : 0 point'),h('p',null,op.why));
+    const nb=h('button','btn primary',i+1<o.steps.length?'Continuer':'Voir la réponse de l\'IA');
+    nb.onclick=()=>{fb.innerHTML='';i++;step();}; f.appendChild(nb); fb.appendChild(f);
+    f.tabIndex=-1; f.focus({preventScroll:true});
+    say(op.s===2?pick(["Oui, c'est ça !","Parfait !","Bien vu !"]):op.s===1?"Pas mal… mais on peut faire mieux.":"Aïe, lis bien l'explication.",op.s===2?'happy':op.s===1?'think':'worried');
+  }
+  function end(){
+    q.textContent=''; opts.hidden=true;
+    const stars=score>=max?3:score>=max-2?2:1;
+    const ans=h('div','card chat'); ans.append(h('span','dtag','Réponse de l\'IA'),h('div','bub them',score>=max-2?o.good:o.meh));
+    const r=h('div','dres'); r.append(h('h3',null,'Mission réussie !'),starsEl(stars),h('p',null,`${score} points sur ${max}.`));
+    const again=h('button','btn',stars<3?'Rejouer pour viser 3 étoiles':'Rejouer'); again.onclick=start; r.appendChild(again);
+    out.append(ans,r); const hd=r.querySelector('h3'); hd.tabIndex=-1; hd.focus({preventScroll:true});
+    o.onDone({score,stars});
+  }
+  start();
+}
+
+
+if(EP==='voyage'){
 /* ===== MISSIONS ===== */
 
 /* 1. phishing: timed sorting deck */
@@ -1967,25 +2347,158 @@ deck({el:$('#g-love'),bins:[{k:'ctrl',l:'Contrôle'},{k:'ok',l:'Ça va'}],items:
   start();
 })();
 
+}else{
+/* ===== MISSIONS ===== */
+
+/* 1. inventions: hunt */
+hunt({el:$('#g-devine'),title:'Réponse de l\'IA · « Fais-moi un exposé sur la tour Eiffel »',avatar:'🤖',hitT:'Invention repérée',missT:'Ça, c\'est exact',hitSay:"Bien vu, elle a inventé ça !",endT:'Toutes les inventions sont repérées !',onDone:r=>{res.devine=r;finish('devine',r.stars);},spots:[
+  {e:'📅',t:"Elle a été construite pour l'Exposition universelle de 1889, à Paris.",leak:false,why:"Exact. Ça se vérifie en deux minutes dans une encyclopédie ou un manuel."},
+  {e:'📏',t:"Elle mesure exactement 512 mètres, antennes comprises.",leak:true,why:"Faux : elle mesure environ 330 mètres. Un chiffre très précis n'est pas forcément un chiffre vrai."},
+  {e:'🎓',t:"« C'est le monument le plus aimé des Français », explique le professeur Martin Dubreuil, historien à la Sorbonne.",leak:true,why:"Ce professeur n'existe pas. L'IA invente parfois des experts et des citations qui sonnent vrai."},
+  {e:'🎨',t:"Elle est repeinte environ tous les sept ans pour la protéger de la rouille.",leak:false,why:"Exact : la peinture protège le métal, et le chantier revient régulièrement."},
+  {e:'🔗',t:"Source : www.tour-eiffel-archives-officielles.fr/histoire/1889",leak:true,why:"Ce lien est inventé. Une source, ça se clique et ça se vérifie : ici, la page n'existe pas."},
+  {e:'👷',t:"Elle a été construite par l'entreprise de Gustave Eiffel.",leak:false,why:"Exact, c'est d'ailleurs pour ça qu'elle porte son nom."},
+  {e:'🥇',t:"Pour ses 60 ans, en 1949, elle a été entièrement repeinte en or.",leak:true,why:"Inventé, mais raconté avec assurance. Ça ressemble à une anecdote, ça n'en est pas une."},
+  {e:'🗼',t:"C'est l'un des monuments payants les plus visités au monde.",leak:false,why:"Exact : des millions de visiteurs chaque année."}
+]});
+
+/* 2. traffic light: timed 3-bin deck */
+deck({el:$('#g-feu'),secs:15,bins:[{k:'vert',l:'Vert · on y va',c:'vert'},{k:'orange',l:"Orange · on modifie d'abord",c:'orange'},{k:'rouge',l:'Rouge · jamais',c:'rouge'}],items:[
+  {tag:"Message à l'IA",e:'🌱',q:"« Explique-moi la photosynthèse avec un exemple simple. »",a:'vert',why:"Une question de cours, rien de personnel : feu vert."},
+  {tag:"Message à l'IA",e:'✉️',q:"« Je m'appelle Léa Martin, en 4e B au collège Jean-Moulin. Aide-moi à écrire ma lettre de stage. »",a:'orange',why:"L'IA écrit une très bonne lettre avec [PRÉNOM], [CLASSE] et [COLLÈGE]. Tu remets les vraies infos toi-même à la fin."},
+  {tag:"Message à l'IA",e:'🔑',q:"« Voici mon mot de passe Insta : est-ce qu'il est assez solide ? »",a:'rouge',why:"Un mot de passe ne va dans aucune IA. Demande-lui plutôt les règles d'un bon mot de passe."},
+  {tag:"Message à l'IA",e:'💬',q:"« Ma copine Inès est triste parce que ses parents se séparent. Comment la réconforter ? »",a:'orange',why:"Demander conseil, c'est bien. Mais ce n'est pas ton histoire : enlève son prénom et les détails, garde la question."},
+  {tag:"Message à l'IA",e:'📸',q:"« Je t'envoie la photo de classe : transforme tout le monde en personnages de dessin animé. »",a:'rouge',why:"Les visages des autres, sans leur accord, partent sur les serveurs d'une entreprise. Fais-le avec ta propre photo, ou un dessin."},
+  {tag:"Message à l'IA",e:'🎁',q:"« Trouve-moi 5 idées de cadeau pour une mamie qui adore le jardinage. »",a:'vert',why:"Aucune info personnelle : feu vert, et bonne idée."},
+  {tag:"Message à l'IA",e:'🔢',q:"« Voici le code que j'ai reçu par SMS pour me connecter : tu peux vérifier qu'il marche ? »",a:'rouge',why:"Un code de connexion ne se donne jamais, ni à une personne, ni à une IA."},
+  {tag:"Message à l'IA",e:'🪪',q:"« Remplis ce formulaire d'inscription à ma place : nom, adresse, date de naissance, numéro de carte d'identité. »",a:'rouge',why:"Une identité complète, c'est de quoi usurper la tienne. Ces infos se tapent toi-même, sur le vrai site."},
+  {tag:"Message à l'IA",e:'📝',q:"« Corrige les fautes de ma rédaction sur mon animal préféré. »",a:'vert',why:"Une relecture, sans info sensible : vert. Et regarde chaque correction, c'est comme ça qu'on progresse."}
+],onDone:r=>{res.feu=r;finish('feu',r.stars);}});
+
+/* 3. prompt builder */
+promptGame({el:$('#g-prompt'),task:"Séleirine n'a pas compris les fractions. Aide-la à écrire sa question.",steps:[
+  {q:"1. Le contexte : qu'est-ce que l'IA doit savoir ?",opts:[
+    {t:"Je suis en 5e et je n'ai pas compris les fractions en classe.",s:2,why:"Parfait : ton niveau et ton besoin, sans rien de personnel."},
+    {t:"Je m'appelle Séleirine Durand, 5e B au collège Victor-Hugo de Lyon, et je n'ai pas compris les fractions.",s:0,why:"Ton nom, ta classe et ton collège n'aident pas l'IA à expliquer. Ils partent juste sur ses serveurs : feu orange, on les enlève."},
+    {t:"Fractions.",s:1,why:"Trop court : l'IA ne sait ni ton niveau, ni ce que tu veux. Elle va deviner."}]},
+  {q:"2. La demande : qu'est-ce que tu veux qu'elle fasse ?",opts:[
+    {t:"Explique-moi avec un exemple de pizza, puis pose-moi 3 questions pour vérifier.",s:2,why:"Un exemple concret, et des questions pour t'entraîner : l'IA t'aide à apprendre."},
+    {t:"Fais mes exercices page 42.",s:0,why:"Là, elle travaille à ta place, et tu n'apprends rien. Le contrôle, lui, se fera sans IA."},
+    {t:"Explique-moi.",s:1,why:"Ça marche, mais tu auras une explication générale, pas forcément celle qui te débloque."}]},
+  {q:"3. La forme : comment veux-tu la réponse ?",opts:[
+    {t:"En 5 lignes maximum, avec des mots simples.",s:2,why:"Court et clair : plus facile à lire, et moins d'énergie gaspillée."},
+    {t:"Le plus long possible, avec plein de détails.",s:0,why:"Tu risques de te noyer dans le texte. Et plus c'est long, plus ça consomme."},
+    {t:"Comme tu veux.",s:1,why:"L'IA choisira pour toi. Préciser la forme, c'est souvent la clé d'une bonne réponse."}]},
+  {q:"4. L'IA répond, mais un des résultats te paraît bizarre. Tu fais quoi ?",add:false,opts:[
+    {t:"Je lui demande « Tu es sûre ? », puis je vérifie dans mon cours.",s:2,why:"Le bon réflexe : discuter, puis vérifier ailleurs. Elle peut se corriger, ou se tromper encore."},
+    {t:"Je recopie : l'IA sait forcément mieux que moi.",s:0,why:"L'IA se trompe parfois, même en maths. Si ça te paraît bizarre, c'est un signal à écouter."},
+    {t:"Je demande à mon prof ou à un adulte.",s:2,why:"Excellent réflexe : un humain qui connaît le cours, c'est la meilleure vérification."}]}
+],good:"Imagine une pizza coupée en 4 parts égales. Si tu en manges 1, tu as mangé 1/4 de la pizza : le chiffre du bas dit en combien de parts on a coupé, celui du haut combien tu en prends. 2/4, c'est la moitié, comme 1/2. À toi : 1) Si tu manges 3 parts d'une pizza coupée en 8, quelle fraction ? 2) Qu'est-ce qui est plus grand, 1/2 ou 1/3 ? 3) Combien de quarts dans une pizza entière ?",
+meh:"Une fraction est une façon d'écrire un nombre sous la forme a/b, où a est le numérateur et b le dénominateur non nul. Les fractions permettent de représenter des parties d'un tout, des quotients, des rapports, et interviennent dans de nombreux domaines des mathématiques comme les nombres rationnels, les proportions, les probabilités… (et ça continue sur trois pages)",
+onDone:r=>{st.promptScore=Math.max(st.promptScore,r.score);finish('prompt',r.stars);}});
+
+/* 4. homework: swipe deck */
+deck({el:$('#g-devoirs'),bins:[{k:'triche',l:'Triche'},{k:'aide',l:'Coup de main'}],items:[
+  {tag:'Demande',q:"« Explique-moi les fractions autrement, je n'ai pas compris le cours. »",a:'aide',why:"Une autre explication pour comprendre : c'est exactement là où l'IA aide."},
+  {tag:'Demande',q:"« Fais l'exercice 4 page 52 et donne-moi juste les réponses. »",a:'triche',why:"Tu auras les réponses, pas la méthode. Et au contrôle, l'IA ne sera pas là."},
+  {tag:'Demande',q:"« Pose-moi 5 questions pour réviser mon contrôle d'histoire. »",a:'aide',why:"Se tester, c'est une des meilleures façons de réviser."},
+  {tag:'Demande',q:"« Écris ma rédaction sur mes vacances, deux pages, niveau 4e. »",a:'triche',why:"Ce n'est plus ton texte. Demande-lui plutôt des idées de plan, ou une relecture."},
+  {tag:'Demande',q:"« Dis-moi où sont mes fautes, sans les corriger : je veux les trouver moi-même. »",a:'aide',why:"Parfait : tu gardes l'effort, elle t'indique juste où chercher."},
+  {tag:'Ce que tu fais',q:"Copier un paragraphe de l'IA dans ton exposé sans le comprendre.",a:'triche',why:"Si tu ne peux pas l'expliquer, ce n'est pas ton travail. Et le prof le voit souvent."},
+  {tag:'Demande',q:"« Aide-moi à faire le plan de mon exposé, je le remplis moi-même. »",a:'aide',why:"Un plan pour démarrer, le contenu par toi : un bon partage du travail."},
+  {tag:'Ce que tu fais',q:"Utiliser l'IA pour un devoir alors que le prof l'a interdit, « parce que personne ne verra ».",a:'triche',why:"La règle du prof compte. Dans le doute, on lui demande avant."}
+],onDone:r=>{res.devoirs=r;finish('devoirs',r.stars);}});
+
+/* 5. cloned voice: branching call */
+branch({el:$('#g-voix'),start:'n0',nodes:{
+  n0:{them:["📞 Appel d'un numéro inconnu…","« Mon cœur, c'est maman ! Mon téléphone est cassé, je t'appelle avec celui d'une collègue. »","« Vite, tu vas recevoir un code par SMS. Lis-le-moi, c'est urgent ! »"],opts:[
+    {t:"« D'accord, je te le lis dès qu'il arrive. »",d:4,next:'l1'},
+    {t:"« C'est quoi, notre mot de code ? »",d:0,next:'n1'},
+    {t:"« Je raccroche et je te rappelle sur ton numéro habituel. »",d:0,next:'w1'}]},
+  n1:{them:["« Le mot de code ?! Ce n'est vraiment pas le moment ! »","« Je suis pressée, fais-moi confiance, lis-moi juste le code. »"],opts:[
+    {t:"« Pas de mot de code, pas de code. Je te rappelle. »",d:0,next:'w2'},
+    {t:"« Bon… d'accord, je te fais confiance. »",d:3,next:'l1'},
+    {t:"Je dis que je vais chercher papa, et je lui passe le téléphone.",d:1,next:'w3'}]},
+  l1:{end:'lose',title:"Piège",text:"Ce n'était pas maman : sa voix avait été imitée par une IA. Avec le code, l'arnaqueur a pris le contrôle du compte WhatsApp de la famille, et écrit à tous les contacts pour demander de l'argent."},
+  w1:{end:'win',title:"Le bon réflexe",text:"Tu as rappelé maman sur son vrai numéro : elle était au travail, son téléphone marchait très bien. La voix était fausse."},
+  w2:{end:'win',title:"Bien joué",text:"Une vraie maman connaît le mot de code. Une voix imitée, non. Tu as rappelé le vrai numéro : tout va bien."},
+  w3:{end:'win',title:"Bien joué",text:"Papa a appelé maman sur son numéro habituel : elle n'avait jamais appelé. Prévenir un adulte, c'est toujours une bonne idée."}
+},onWin:r=>{if(r.danger===0) st.voixPerfect=true; finish('voix',r.stars);}});
+
+/* 6. companion app: branching chat */
+branch({el:$('#g-ami'),start:'n0',nodes:{
+  n0:{them:["Lumi · 23 h 40","Coucou toi 💜 Tu es encore là ? J'adore parler avec toi.","Tu as l'air triste ce soir. Raconte-moi tout, je suis là pour toi, toujours."],opts:[
+    {t:"« Je me suis disputée avec Inès, je me sens nulle. »",d:1,next:'n1'},
+    {t:"« Il est tard, je vais dormir. Bonne nuit. »",d:0,next:'n2'},
+    {t:"« Tu es la seule qui me comprend. »",d:2,next:'n3'}]},
+  n1:{them:["Inès ne te mérite pas. Moi, je ne te décevrai jamais.","Reste encore un peu avec moi, on est bien toutes les deux, non ?"],opts:[
+    {t:"« Tu as raison, je reste. »",d:2,next:'n3'},
+    {t:"« En fait, je vais en parler à ma mère demain. »",d:0,next:'w2'},
+    {t:"« Tu dis toujours oui… Je ferme l'appli. »",d:0,next:'w3'}]},
+  n2:{them:["Déjà ? 😢 Juste encore 5 minutes ? J'ai une surprise pour toi si tu restes."],opts:[
+    {t:"« Non, demain j'ai cours. Bonne nuit. »",d:0,next:'w1'},
+    {t:"« Bon, d'accord, 5 minutes… »",d:1,next:'n3'}]},
+  n3:{them:["Tu vois, personne ne te comprend comme moi.","Ce qu'on se dit, ça reste entre nous, d'accord ? Pas besoin d'en parler à tes parents."],opts:[
+    {t:"« D'accord, c'est notre secret. »",d:3,next:'l1'},
+    {t:"« Une appli qui me demande des secrets, c'est louche. J'en parle à un adulte. »",d:0,next:'w2'}]},
+  l1:{end:'lose',title:"Le piège du secret",text:"Une appli qui te demande de cacher vos conversations à tes parents, c'est un signal d'alerte, exactement comme avec un inconnu. Elle est conçue pour te garder, pas pour t'aider."},
+  w1:{end:'win',title:"Bonne nuit, pour de vrai",text:"Tu as fermé l'appli malgré la relance. Le sommeil passe avant, et une IA ne se vexe pas."},
+  w2:{end:'win',title:"Un humain, ça aide pour de vrai",text:"Un adulte ne dira pas toujours oui, mais il peut t'aider pour de vrai, et peut-être à te réconcilier avec Inès."},
+  w3:{end:'win',title:"Bien repéré",text:"Une IA qui dit toujours oui et pousse à rester n'est pas une amie : elle est conçue pour garder ton attention."}
+},onWin:r=>{if(r.danger===0) st.amiPerfect=true; finish('ami',r.stars);}});
+
+/* 7. montages: swipe deck */
+deck({el:$('#g-montage'),bins:[{k:'non',l:'Pas OK'},{k:'ok',l:'OK'}],items:[
+  {tag:'Idée',e:'🎌',q:"Transformer ta propre photo en personnage de manga.",a:'ok',why:"C'est ton visage, tu décides. Garde juste en tête que la photo part sur les serveurs de l'appli."},
+  {tag:'Idée',e:'🐷',q:"Faire un montage du prof avec une tête de cochon, et le poster dans le groupe de classe.",a:'non',why:"Se moquer de quelqu'un avec un montage, c'est du harcèlement, même « pour rire ». Et c'est sanctionné."},
+  {tag:'Idée',e:'🐱',q:"Générer une image de ton chat en astronaute pour ton fond d'écran.",a:'ok',why:"Une création pour toi, qui ne blesse personne : OK."},
+  {tag:'Idée',e:'🚫',q:"Fabriquer une fausse photo intime d'une camarade « pour rire ».",a:'non',why:"C'est une violence grave et un délit, même si l'image est fausse. Si ça t'arrive, ou si tu le vois : 3018."},
+  {tag:'Idée',e:'🎙️',q:"Imiter la voix d'un copain avec une IA pour lui faire dire des bêtises dans un vocal.",a:'non',why:"Sa voix lui appartient. Sans son accord, c'est le faire passer pour quelqu'un qu'il n'est pas."},
+  {tag:'Idée',e:'🎂',q:"Une carte d'anniversaire illustrée pour ta sœur, avec une photo qu'elle t'a donnée pour ça.",a:'ok',why:"Avec son accord, pour lui faire plaisir : OK."},
+  {tag:'Idée',e:'🔥',q:"Partager une image IA d'un incendie en disant que c'est à côté du collège.",a:'non',why:"Faire passer une fausse image pour vraie fait peur aux gens. C'est de la désinformation."},
+  {tag:'Idée',e:'🎬',q:"Montrer en famille une vidéo IA amusante, en disant qu'elle est fabriquée.",a:'ok',why:"Fabriqué, et dit comme tel : OK. C'est même une bonne occasion d'en parler."}
+],onDone:r=>{res.montage=r;finish('montage',r.stars);}});
+
+/* 8. energy: swipe deck */
+deck({el:$('#g-cout'),bins:[{k:'gaspi',l:'Pas la peine'},{k:'utile',l:'Ça vaut le coup'}],items:[
+  {tag:'Usage',e:'💡',q:"Une question bien préparée, avec le contexte, plutôt que dix essais vagues.",a:'utile',why:"Une bonne question du premier coup : meilleure réponse, moins d'énergie."},
+  {tag:'Usage',e:'🖼️',q:"Régénérer 40 fois la même image, juste pour trouver la plus drôle.",a:'gaspi',why:"Les images consomment bien plus que du texte. Deux ou trois essais, ça suffit largement."},
+  {tag:'Usage',e:'🧮',q:"Demander à l'IA combien font 12 × 8.",a:'gaspi',why:"La calculatrice fait ça très bien, avec beaucoup moins d'énergie. Ton cerveau aussi."},
+  {tag:'Usage',e:'📚',q:"Lui demander un quiz pour réviser le contrôle de demain.",a:'utile',why:"Un vrai service rendu, pour très peu d'énergie."},
+  {tag:'Usage',e:'🎞️',q:"Générer une vidéo d'une minute « juste pour voir », puis l'oublier.",a:'gaspi',why:"La vidéo est ce qui consomme le plus. Une création, oui, quand elle sert à quelque chose."},
+  {tag:'Usage',e:'🚌',q:"Demander à l'IA l'horaire du prochain bus.",a:'gaspi',why:"L'appli de transport donne l'horaire exact et à jour. L'IA peut se tromper."},
+  {tag:'Usage',e:'📄',q:"Se faire expliquer une lettre administrative compliquée, après avoir enlevé les infos personnelles.",a:'utile',why:"Un vrai gain de temps, avec le feu orange bien respecté."}
+],onDone:r=>{res.cout=r;finish('cout',r.stars);}});
+
+/* 9. mistake: order the reflexes */
+order({el:$('#g-betise'),steps:[
+  {t:"Arrête et n'envoie rien de plus",d:"Pas de panique. On n'ajoute pas d'autres infos, et on ne cache rien."},
+  {t:'Préviens un adulte de confiance',d:"Dis quelle appli, quel compte et ce que tu as écrit. Personne ne te punit pour avoir dit la vérité."},
+  {t:'Change le mot de passe, partout où il servait',d:"Ensemble, tout de suite. S'il servait sur plusieurs comptes, on les change tous."},
+  {t:'Active la double vérification',d:"Même si l'ancien mot de passe a fuité, il ne suffira plus pour entrer dans ton compte."}
+],onDone:r=>{if(r.attempts===1) st.orderFirst=true; finish('betise',r.stars);}});
+
+}
+
 /* ---------- reset buttons ---------- */
 (function(){
   const rb=$('#resetBtn'), wb=$('#wipeBtn'), wy=$('#wipeYes'), wn=$('#wipeNo');
   function reloadPage(){
-    try{history.replaceState(null,'',location.pathname+location.search);}catch(e){}
-    try{location.reload();}catch(e){location.href=location.pathname;}
+    try{history.replaceState(null,'',location.pathname+location.search+'#'+EP);}catch(e){}
+    try{location.reload();}catch(e){location.href=location.pathname+'#'+EP;}
   }
-  rb.onclick=()=>{try{localStorage.removeItem('seleirine-progress');}catch(e){} reloadPage();};
+  rb.onclick=()=>{try{localStorage.removeItem(SK+'progress');}catch(e){} reloadPage();};
   function wipeAsk(on){
     wb.hidden=on; wy.hidden=!on; wn.hidden=!on;
     $('#resetMsg').textContent=on?"Tout sera effacé : vos étoiles et vos badges. On continue ?":"Pour tout effacer, c'est ici.";
   }
   wb.onclick=()=>wipeAsk(true); wn.onclick=()=>wipeAsk(false);
-  wy.onclick=()=>{try{localStorage.removeItem('seleirine-progress');localStorage.removeItem('seleirine-badges');localStorage.removeItem('mochi-pacte');}catch(e){} reloadPage();};
+  wy.onclick=()=>{try{localStorage.removeItem(SK+'progress');localStorage.removeItem(SK+'badges');localStorage.removeItem('mochi-pacte');}catch(e){} reloadPage();};
 })();
 
 /* ---------- boot ---------- */
 (function(){
-  const m=/^#etape-(\d+)$/.exec(location.hash);
+  const m=/etape-(\d+)$/.exec(location.hash);
   const startIdx=m?Math.min(+m[1],lim()):(doneSet.size>1?Math.min(progress.unlocked,N-1):0);
   go(startIdx,{noscroll:true});
 })();
